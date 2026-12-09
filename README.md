@@ -27,7 +27,8 @@ To get a public URL, deploy the code to a host that runs Node or Docker:
 exactly. If your service has another name, change `name:` to match it, or
 rename the service in Render.
 
-The app has no password. Anyone with the link can use it.
+The app has no password. Anyone with the link can use it. An open proxy can be
+abused, and that can get the host rate-limited or suspended.
 
 Render may add a suffix to the service name, so use the exact URL it shows. The
 free plan sleeps after idle time; the first request then takes about a minute.
