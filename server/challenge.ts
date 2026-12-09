@@ -11,8 +11,13 @@ export interface ChallengeInfo {
   detail: string;
 }
 
-const CHALLENGE_TITLES =
-  /just a moment|attention required|checking your browser|verify(?:ing)? you are human|are you a robot|robot check|security check|checking if the site connection is secure|human verification|bot verification/i;
+const STRONG_TITLES =
+  /just a moment|attention required|checking your browser|verify(?:ing)? you are human|are you a robot|robot check|human verification|bot verification/i;
+
+const WEAK_TITLES =
+  /security check|checking if the site connection is secure|access denied|unusual traffic/i;
+
+const CHALLENGE_BODY = /unusual traffic|are you a robot|robot check|verify you are human/i;
 
 const CLOUDFLARE_PAGE =
   /cdn-cgi\/challenge-platform|window\._cf_chl_|challenge-form|cf-challenge|challenges\.cloudflare\.com/i;
@@ -55,11 +60,15 @@ export function detectChallenge(
   }
 
   const title = titleOf(html);
-  const titleHit = CHALLENGE_TITLES.test(title);
+  const strongTitle = STRONG_TITLES.test(title);
+  const weakTitle = WEAK_TITLES.test(title);
   const cloudflareHit = CLOUDFLARE_PAGE.test(html);
   const captchaHit = CAPTCHA_PAGE.test(html);
 
-  if ((cloudflareHit || /cloudflare/i.test(title)) && (titleHit || status === 403 || status === 503)) {
+  if (
+    (cloudflareHit || /cloudflare/i.test(title)) &&
+    (strongTitle || weakTitle || status === 403 || status === 503)
+  ) {
     const blocked = /attention required|access denied|you have been blocked|sorry, you have been blocked/i.test(
       title,
     );
@@ -71,14 +80,15 @@ export function detectChallenge(
     };
   }
 
-  if (titleHit) {
+  // A weak title alone (e.g. "Security check settings") is not a bot check.
+  if (strongTitle || (weakTitle && (status >= 400 || captchaHit))) {
     return {
       vendor: "Bot check",
       detail: `${host} showed a bot check page ("${title || "no title"}") instead of the page.`,
     };
   }
 
-  if (captchaHit && status >= 400) {
+  if (captchaHit && (status >= 400 || CHALLENGE_BODY.test(html))) {
     return { vendor: "CAPTCHA", detail: `${host} answered with a CAPTCHA challenge (HTTP ${status}).` };
   }
 
