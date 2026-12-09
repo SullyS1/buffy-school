@@ -27,14 +27,12 @@ To get a public URL, deploy the code to a host that runs Node or Docker:
 exactly. If your service has another name, change `name:` to match it, or
 rename the service in Render.
 
-The blueprint deploys without a password, so anyone with the link can use the
-app. To add a password, set `PX_ACCESS_KEY` in Render, then open the site with
-`?key=<your key>` once. The app sets a cookie for one day.
+The app has no password. Anyone with the link can use it.
 
 Render may add a suffix to the service name, so use the exact URL it shows. The
 free plan sleeps after idle time; the first request then takes about a minute.
-Railway works the same way: build the Dockerfile, set `PX_ACCESS_KEY` only if
-you want a password, and use the `PORT` variable it provides.
+Railway works the same way: build the Dockerfile and use the `PORT` variable
+it provides.
 
 ## Run locally
 
@@ -48,10 +46,10 @@ Two origins by default: the UI on 8787 and proxied content on 8788.
 For one port (needed behind a TLS proxy or a container host):
 
 ```bash
-PX_SINGLE_ORIGIN=1 PX_HOST=0.0.0.0 PX_APP_PORT=8080 PX_ACCESS_KEY=choose-a-key npm start
+PX_SINGLE_ORIGIN=1 PX_HOST=0.0.0.0 PX_APP_PORT=8080 npm start
 ```
 
-Then open `http://127.0.0.1:8080/?key=choose-a-key`.
+Then open `http://127.0.0.1:8080/`.
 
 ## Environment variables
 
@@ -60,7 +58,6 @@ Then open `http://127.0.0.1:8080/?key=choose-a-key`.
 | `PX_APP_PORT` | 8787 | UI port (single-origin mode uses this port for everything) |
 | `PX_CONTENT_PORT` | 8788 | Content port in two-origin mode |
 | `PX_SINGLE_ORIGIN` | off | Serve UI and content from one origin |
-| `PX_ACCESS_KEY` | empty | Require this key before any page loads |
 | `PX_USER_AGENT` | `BuffySchool/1.0` | User-Agent sent to sites |
 | `PX_ALLOW_PRIVATE` | off | Allow private network targets (do not enable in public) |
 | `PX_TIMEOUT_MS` | 20000 | Upstream fetch timeout |
