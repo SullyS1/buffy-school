@@ -22,6 +22,9 @@ const PRIMARY_RESPONSE_HEADERS = [
 
 const DOCUMENT_DESTS = new Set(["document", "iframe", "frame", "embed", "object"]);
 
+// Byte ranges and validators let browsers seek in media and reuse bytes.
+const RANGE_HEADERS = ["content-range", "accept-ranges", "etag", "last-modified"] as const;
+
 interface Session {
   sid: string;
   fresh: boolean;
@@ -467,8 +470,18 @@ export class ProxyEngine {
       const value = response.headers.get(name);
       if (value) headers.set(name, value);
     }
+    for (const name of RANGE_HEADERS) {
+      const value = response.headers.get(name);
+      if (value) headers.set(name, value);
+    }
     if (!headers.has("content-type")) headers.set("content-type", "application/octet-stream");
-    headers.set("cache-control", "no-store");
+    const isMedia =
+      lowered.startsWith("video/") ||
+      lowered.startsWith("audio/") ||
+      lowered === "application/vnd.apple.mpegurl" ||
+      lowered === "application/dash+xml" ||
+      status === 206;
+    headers.set("cache-control", isMedia ? "private, max-age=3600" : "no-store");
     headers.set("x-content-type-options", "nosniff");
 
     if (method === "HEAD" || !response.body) {
