@@ -179,9 +179,14 @@
   closeButton.addEventListener("click", closePanel);
   panel.addEventListener("click", onPanelClick);
 
-  panel.addEventListener("toggle", paintStar);
+  const menu = $("menu");
   document.addEventListener("click", (event) => {
-    if (!panel.hidden && !panel.contains(event.target) && !star.contains(event.target)) {
+    if (
+      !panel.hidden &&
+      !panel.contains(event.target) &&
+      !star.contains(event.target) &&
+      !(menu && menu.contains(event.target))
+    ) {
       closePanel();
     }
   });
@@ -199,13 +204,14 @@
   record(currentUrl());
   paintStar();
 
-  // The menu button opens the same panel through a custom event.
-  window.addEventListener("bfpx-open-library", () => openPanel());
-  const menu = $("menu");
+  // The menu item opens the panel. Stop this click, so the document handler
+  // above does not close the panel in the same tick.
   if (menu) {
     menu.addEventListener("click", (event) => {
       const item = event.target.closest("[data-command='library']");
-      if (item) openPanel();
+      if (!item) return;
+      event.stopPropagation();
+      openPanel();
     });
   }
 })();
