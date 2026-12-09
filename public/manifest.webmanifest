@@ -1,0 +1,15 @@
+{
+  "name": "Buffy Proxy",
+  "short_name": "Buffy",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070910",
+  "theme_color": "#0f121b",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
