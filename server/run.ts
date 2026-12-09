@@ -40,7 +40,6 @@ function banner() {
   console.log("  Runtime         " + (isBun ? "Bun" : "Node " + process.version));
   console.log("  Mode            " + (singleOrigin ? "single origin" : "separate origins"));
   console.log("  Policy          HTTP/HTTPS only, private networks blocked");
-  if (config.accessKey) console.log("  Access key      required (PX_ACCESS_KEY is set)");
   console.log("");
 }
 
