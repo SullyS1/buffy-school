@@ -1,5 +1,6 @@
 import { config } from "./config.ts";
 import { CookieJar, parseCookieHeader } from "./cookies.ts";
+import { detectChallenge } from "./challenge.ts";
 import { ProxyError, isProxyError } from "./errors.ts";
 import { renderErrorPage } from "./error-page.ts";
 import { TokenBucket } from "./rate-limit.ts";
@@ -489,6 +490,31 @@ export class ProxyEngine {
     this.stats.documents += 1;
 
     const text = decodeBody(bytes, contentType);
+
+    if (isHtml) {
+      const challenge = detectChallenge(response.status, response.headers, text, target.href);
+      if (challenge) {
+        this.stats.filtered += 1;
+        const html = renderErrorPage({
+          code: "BOT_CHECK",
+          status: 403,
+          title: `${challenge.vendor} bot check`,
+          detail: challenge.detail,
+          hint: "The check needs a real browser and a person. Open the site in your own browser with the button below.",
+          target: target.href,
+          retryable: false,
+        });
+        return new Response(req.method === "HEAD" ? null : html, {
+          status: 403,
+          headers: {
+            "content-type": "text/html; charset=utf-8",
+            "cache-control": "no-store",
+            "x-content-type-options": "nosniff",
+          },
+        });
+      }
+    }
+
     const headers = new Headers({
       "content-type": isHtml ? "text/html; charset=utf-8" : "text/css; charset=utf-8",
       "cache-control": "no-store",
