@@ -41,7 +41,12 @@ git push -u origin main
 
 This button opens Render with this repo. Sign in with GitHub, set
 `PX_ACCESS_KEY`, and click Apply. Render builds the Dockerfile and gives you
-`https://<service>.onrender.com/?key=<your key>`.
+`https://<service>.onrender.com/?key=<your key>`. Render may add a suffix to
+the service name, so use the exact URL it shows.
+
+Use a long key with letters, digits and `-` or `_`. Then open
+`https://<service>.onrender.com/?key=<your key>` once. The proxy sets a cookie
+and the address bar shows the plain service URL.
 
 GitHub stores the code. It does not run Node servers, and GitHub Pages serves
 static files only, so it cannot run this app. Render is a separate free host.
