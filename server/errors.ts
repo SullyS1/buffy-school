@@ -17,6 +17,7 @@ export type ProxyErrorCode =
   | "REDIRECT_LOOP"
   | "TOO_LARGE"
   | "RATE_LIMITED"
+  | "BOT_CHECK"
   | "UPSTREAM_FAILURE"
   | "INTERNAL";
 
@@ -142,6 +143,14 @@ export const ERROR_SPECS: Record<ProxyErrorCode, ErrorSpec> = {
     description: "This session sent requests faster than the proxy budget allows.",
     hint: "Wait a few seconds, then reload the page.",
     retryable: true,
+  },
+  BOT_CHECK: {
+    status: 403,
+    title: "This site checks for bots",
+    description:
+      "The site stopped the proxy with a human check (a bot or robot test). The proxy cannot answer it for you.",
+    hint: "The check needs a real browser and a person. Open the site in your own browser with the button below.",
+    retryable: false,
   },
   UPSTREAM_FAILURE: {
     status: 502,

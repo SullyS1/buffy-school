@@ -87,14 +87,15 @@ export function renderErrorPage(input: ErrorPageInput): string {
   .hint strong { display: block; font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
   .target { margin-top: 16px; font-size: 12.5px; color: var(--muted); word-break: break-all; font-family: ui-monospace, Consolas, monospace; }
   .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-  button {
+  button, .actions a {
     font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; border-radius: 11px;
     padding: 10px 16px; border: 1px solid var(--line); background: transparent; color: var(--text);
+    text-decoration: none; display: inline-block;
     transition: transform .12s ease, background .12s ease;
   }
-  button:hover { background: rgba(127,127,127,.12); }
-  button:active { transform: translateY(1px); }
-  button.primary { background: var(--accent); border-color: transparent; color: #06101f; }
+  button:hover, .actions a:hover { background: rgba(127,127,127,.12); }
+  button:active, .actions a:active { transform: translateY(1px); }
+  button.primary, .actions a.primary { background: var(--accent); border-color: transparent; color: #06101f; }
   footer { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 10px; font-size: 11.5px; color: var(--muted); }
   code { font-family: ui-monospace, Consolas, monospace; }
   @media (max-width: 520px) { .card { padding: 22px 20px 18px; border-radius: 18px; } h1 { font-size: 21px; } }
@@ -109,7 +110,8 @@ export function renderErrorPage(input: ErrorPageInput): string {
     ${target ? `<p class="target">${target}</p>` : ""}
     <div class="hint"><strong>What you can do</strong>${hint}</div>
     <div class="actions">
-      ${retryable ? `<button class="primary" data-action="retry">Try again</button>` : ""}
+      ${target ? `<a class="primary" href="${target}" target="_blank" rel="noopener noreferrer">Open in your browser</a>` : ""}
+      ${retryable ? `<button${target ? "" : " class=\"primary\""} data-action="retry">Try again</button>` : ""}
       <button data-action="back">Go back</button>
       <button data-action="diagnostics">Open diagnostics</button>
       <button data-action="home">New tab</button>
