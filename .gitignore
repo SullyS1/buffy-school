@@ -1,0 +1,7 @@
+node_modules/
+*.log
+.env
+.env.*
+buffy-proxy.zip
+shot-*.png
+.DS_Store
