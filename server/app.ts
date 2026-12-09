@@ -1,10 +1,9 @@
-import { createHash } from "node:crypto";
 import { lookup } from "node:dns/promises";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { config } from "./config.ts";
-import { parseCookieHeader, type CookieJar } from "./cookies.ts";
+import type { CookieJar } from "./cookies.ts";
 import { contentOriginFromRequest } from "./origin.ts";
 import type { ProxyEngine } from "./proxy.ts";
 import { BLOCKED_RANGE_SUMMARY } from "./ssrf.ts";
@@ -26,90 +25,6 @@ async function serveStatic(file: string, type: string, headers: HeadersInit): Pr
     headers: { "content-type": type, ...(headers as Record<string, string>) },
   });
 }
-const ACCESS_COOKIE = "bfpx_access";
-
-/** Cookie values must be URL-safe, so only a hash of the key is stored. */
-function keyToken(key: string): string {
-  return createHash("sha256").update("bfpx-access:" + key).digest("hex");
-}
-
-function constantTimeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i += 1) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
-
-function accessPage(): string {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>Access key · Buffy School</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0a0d14;color:#e9eefb;
-font-family:system-ui,sans-serif}main{width:min(380px,90vw);padding:28px;border:1px solid rgba(255,255,255,.1);
-border-radius:18px;background:#12161f}h1{font-size:18px;margin:0 0 8px}p{color:#98a1b5;font-size:13px;
-margin:0 0 16px;line-height:1.5}input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;
-border:1px solid rgba(255,255,255,.14);background:#0a0d14;color:#e9eefb;font-size:14px}button{margin-top:10px;
-width:100%;padding:10px;border:0;border-radius:10px;background:#6f9dff;color:#06101f;font-weight:650;cursor:pointer}</style>
-</head><body><main><h1>Buffy School is protected</h1>
-<p>Enter the access key. It is the password for this app. The access lasts one day.</p>
-<form method="get" action="/"><input name="key" type="password" autofocus aria-label="Access key">
-<button type="submit">Open Buffy School</button></form></main></body></html>`;
-}
-
-function accessGate(req: Request, url: URL): Response | null {
-  if (!config.accessKey) return null;
-  const cookies = parseCookieHeader(req.headers.get("cookie"));
-  const cookieKey = cookies[ACCESS_COOKIE] ?? "";
-  if (cookieKey && constantTimeEqual(cookieKey, keyToken(config.accessKey))) return null;
-
-  // Path form (/k/<key>) survives tunnel warning pages that drop the query string.
-  let pathKey = "";
-  if (url.pathname.startsWith("/k/")) {
-    try {
-      pathKey = decodeURIComponent(url.pathname.slice(3));
-    } catch {
-      pathKey = "";
-    }
-  }
-  if (pathKey && constantTimeEqual(pathKey, config.accessKey)) {
-    const response = new Response(null, {
-      status: 302,
-      headers: { location: "/", "cache-control": "no-store" },
-    });
-    response.headers.append(
-      "set-cookie",
-      `${ACCESS_COOKIE}=${keyToken(config.accessKey)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400`,
-    );
-    return response;
-  }
-
-  const queryKey = url.searchParams.get("key") ?? "";
-  if (queryKey && constantTimeEqual(queryKey, config.accessKey)) {
-    const clean = new URL(url);
-    clean.searchParams.delete("key");
-    const response = new Response(null, {
-      status: 302,
-      headers: {
-        location: clean.pathname + clean.search,
-        "cache-control": "no-store",
-      },
-    });
-    response.headers.append(
-      "set-cookie",
-      `${ACCESS_COOKIE}=${keyToken(config.accessKey)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400`,
-    );
-    return response;
-  }
-
-  return new Response(accessPage(), {
-    status: 401,
-    headers: {
-      "content-type": "text/html; charset=utf-8",
-      "cache-control": "no-store",
-      "x-frame-options": "DENY",
-    },
-  });
-}
-
 const STATIC_FILES: Record<string, { file: string; type: string }> = {
   "/": { file: "index.html", type: "text/html; charset=utf-8" },
   "/index.html": { file: "index.html", type: "text/html; charset=utf-8" },
@@ -259,9 +174,6 @@ export function createAppHandlers(
     {
       const url = new URL(req.url);
 
-      const blocked = accessGate(req, url);
-      if (blocked) return blocked;
-
       // Single-origin mode uses relative proxy URLs (""), so the proxy works
       // behind any TLS terminator without knowing the public origin.
       const contentOrigin = singleOrigin ? "" : contentOriginFromRequest(req);
@@ -321,9 +233,6 @@ export function createAppHandlers(
 
   return {
     app,
-    content: (req: Request) => {
-      const blocked = accessGate(req, new URL(req.url));
-      return blocked ? Promise.resolve(blocked) : engine.handle(req);
-    },
+    content: (req: Request) => engine.handle(req),
   };
 }
