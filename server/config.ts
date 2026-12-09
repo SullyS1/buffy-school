@@ -48,9 +48,6 @@ export const config = {
   rateCapacity: int(process.env.PX_RATE_CAPACITY, 300),
   rateRefillPerSec: int(process.env.PX_RATE_REFILL, 12),
 
-  /** When set, every app request needs this key (query ?key= or cookie). */
-  accessKey: process.env.PX_ACCESS_KEY ?? "",
-
   /** Optional absolute origins for deployments behind a TLS proxy. */
   contentOriginOverride: process.env.PX_CONTENT_ORIGIN ?? "",
   appOriginOverride: process.env.PX_APP_ORIGIN ?? "",
