@@ -84,6 +84,9 @@ bun test
 ## Limits
 
 - Pages that need WebSockets, service workers or WebRTC do not work.
+- Sites with bot checks (Cloudflare, reCAPTCHA, hCaptcha, Amazon WAF) stop the
+  proxy. The app names the check and offers a direct link. A proxy cannot pass
+  a human check for you.
 - Some sites block proxy traffic or show a bot check.
 - The app follows the network policy of its host. It does not bypass a firewall
   or a managed browser extension.
