@@ -1,11 +1,38 @@
 # Buffy School
 
-A browser-style web proxy. It loads HTTP and HTTPS sites inside the app, keeps
-cookies on the server, and blocks private network addresses (SSRF). The UI has
-tabs, history, dark mode, diagnostics and a mobile layout.
+Buffy School is a browser-style study app. It opens websites inside the app,
+keeps cookies on the server, and blocks private network addresses (SSRF). The
+UI has tabs, history, dark mode, diagnostics and a mobile layout.
 
 The app uses Web `Request` and `Response` handlers. It has no npm dependencies.
 It runs on Node 22.18+ (or Bun) and ships with a Dockerfile.
+
+## Open the app
+
+The code is on GitHub at
+[github.com/SullyS1/buffy-school](https://github.com/SullyS1/buffy-school).
+GitHub stores the code. It does not run the app: GitHub Pages serves static
+files only.
+
+To get a public URL, deploy the code to a host that runs Node or Docker:
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/SullyS1/buffy-school)
+
+1. Click the button and sign in with GitHub.
+2. Keep the repository that Render shows. You do not make a new repository.
+3. Type an access key that you choose. It is a password for your app.
+4. Click **Apply**. Render builds the Dockerfile and shows a URL.
+
+Open the URL once with the key: `https://<service>.onrender.com/?key=<your key>`.
+The app sets a cookie, and the address bar then shows the plain service URL.
+
+Use a long key with letters, digits and `-` or `_`. The key stops strangers from
+using your server.
+
+Render may add a suffix to the service name, so use the exact URL it shows. The
+free plan sleeps after idle time; the first request then takes about a minute.
+Railway and Fly work the same way: build the Dockerfile, set `PX_ACCESS_KEY`,
+and use the `PORT` variable they provide.
 
 ## Run locally
 
@@ -24,7 +51,10 @@ PX_SINGLE_ORIGIN=1 PX_HOST=0.0.0.0 PX_APP_PORT=8080 PX_ACCESS_KEY=choose-a-key n
 
 Then open `http://127.0.0.1:8080/?key=choose-a-key`.
 
-## Put the code on GitHub
+## Copy the code to your own GitHub (optional)
+
+You do not need this step for the repo above. Use it only to make your own
+copy.
 
 Create the empty repository on GitHub first. Do not add a README or a
 `.gitignore` there.
@@ -35,32 +65,8 @@ git remote add origin https://github.com/<you>/<repo>.git
 git push -u origin main
 ```
 
-## Deploy with Render (free)
-
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/SullyS1/buffy-school)
-
-This button opens Render with this repo. Sign in with GitHub, set
-`PX_ACCESS_KEY`, and click Apply. Render builds the Dockerfile and gives you
-`https://<service>.onrender.com/?key=<your key>`. Render may add a suffix to
-the service name, so use the exact URL it shows.
-
-Use a long key with letters, digits and `-` or `_`. Then open
-`https://<service>.onrender.com/?key=<your key>` once. The proxy sets a cookie
-and the address bar shows the plain service URL.
-
-GitHub stores the code. It does not run Node servers, and GitHub Pages serves
-static files only, so it cannot run this app. Render is a separate free host.
-
-Manual steps, if you do not use the button:
-
-1. Push this repo to GitHub.
-2. In Render, choose **New > Blueprint** and pick the repo.
-3. Render reads `render.yaml`. Set `PX_ACCESS_KEY` to a secret value.
-4. Open `https://<service>.onrender.com/?key=<your key>`.
-
-The free plan sleeps after idle time. The first request then takes about a
-minute. Railway and Fly work the same way: build the Dockerfile, set
-`PX_ACCESS_KEY`, and use the `PORT` variable they provide.
+Then use your repo in the Render deploy link, or choose **New > Blueprint** in
+Render and pick the repo.
 
 ## Environment variables
 
