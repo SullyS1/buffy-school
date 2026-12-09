@@ -1,0 +1,8 @@
+.git
+.gitignore
+node_modules
+test
+*.log
+*.zip
+shot-*.png
+.DS_Store
