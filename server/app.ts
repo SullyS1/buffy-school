@@ -116,6 +116,7 @@ const STATIC_FILES: Record<string, { file: string; type: string }> = {
   "/css/app.css": { file: "css/app.css", type: "text/css; charset=utf-8" },
   "/css/library.css": { file: "css/library.css", type: "text/css; charset=utf-8" },
   "/js/app.js": { file: "js/app.js", type: "text/javascript; charset=utf-8" },
+  "/js/library.js": { file: "js/library.js", type: "text/javascript; charset=utf-8" },
   "/favicon.svg": { file: "favicon.svg", type: "image/svg+xml" },
   "/manifest.webmanifest": {
     file: "manifest.webmanifest",
