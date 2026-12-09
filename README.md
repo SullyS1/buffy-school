@@ -20,21 +20,17 @@ To get a public URL, deploy the code to a host that runs Node or Docker:
 
 1. Click the button and sign in with GitHub.
 2. Keep the repository that Render shows. You do not make a new repository.
-3. Type an access key that you choose. It is a password for your app.
-4. Click **Apply**. Render builds the Dockerfile and shows a URL.
+3. Click **Apply**. Render builds the Dockerfile and shows a URL.
+4. Open that URL. No key or other setup is needed.
 
-Open the URL with the key, for example
-`https://<service>.onrender.com/?key=<your key>`. The app sets a cookie, and
-the address bar then shows the plain service URL. The cookie lasts one day.
-After that, open the keyed link again.
-
-Use a long key with letters, digits and `-` or `_`. The key stops strangers from
-using your server.
+The blueprint deploys without a password, so anyone with the link can use the
+app. To add a password, set `PX_ACCESS_KEY` in Render, then open the site with
+`?key=<your key>` once. The app sets a cookie for one day.
 
 Render may add a suffix to the service name, so use the exact URL it shows. The
 free plan sleeps after idle time; the first request then takes about a minute.
-Railway works the same way: build the Dockerfile, set `PX_ACCESS_KEY`, and use
-the `PORT` variable it provides.
+Railway works the same way: build the Dockerfile, set `PX_ACCESS_KEY` only if
+you want a password, and use the `PORT` variable it provides.
 
 ## Run locally
 
@@ -61,6 +57,7 @@ Then open `http://127.0.0.1:8080/?key=choose-a-key`.
 | `PX_CONTENT_PORT` | 8788 | Content port in two-origin mode |
 | `PX_SINGLE_ORIGIN` | off | Serve UI and content from one origin |
 | `PX_ACCESS_KEY` | empty | Require this key before any page loads |
+| `PX_USER_AGENT` | `BuffySchool/1.0` | User-Agent sent to sites |
 | `PX_ALLOW_PRIVATE` | off | Allow private network targets (do not enable in public) |
 | `PX_TIMEOUT_MS` | 20000 | Upstream fetch timeout |
 | `PX_MAX_DOCUMENT_BYTES` | 4 MiB | Largest HTML/CSS document to rewrite |
@@ -75,10 +72,8 @@ bun test
 ## Limits
 
 - Pages that need WebSockets, service workers or WebRTC do not work.
-- Sites with bot checks (Cloudflare, reCAPTCHA, hCaptcha, Amazon WAF) stop the
-  proxy. The app names the check and offers a direct link. A proxy cannot pass
-  a human check for you.
-- Some sites block proxy traffic or show a bot check.
+- Some sites with bot checks still block the proxy. The app names the check
+  and offers a direct link. A proxy cannot pass a human check for you.
 - The app follows the network policy of its host. It does not bypass a firewall
   or a managed browser extension.
 
