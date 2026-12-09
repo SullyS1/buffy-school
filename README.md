@@ -1,4 +1,4 @@
-# Buffy Proxy
+# Buffy School
 
 A browser-style web proxy. It loads HTTP and HTTPS sites inside the app, keeps
 cookies on the server, and blocks private network addresses (SSRF). The UI has
@@ -37,7 +37,7 @@ git push -u origin main
 
 ## Deploy with Render (free)
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/SullyS1/buffy-proxy)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/SullyS1/buffy-school)
 
 This button opens Render with this repo. Sign in with GitHub, set
 `PX_ACCESS_KEY`, and click Apply. Render builds the Dockerfile and gives you
