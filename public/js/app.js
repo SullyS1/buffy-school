@@ -200,9 +200,9 @@ async function probeEngine() {
     if (!response.ok) throw new Error("HTTP " + response.status);
     const data = await response.json();
     const latency = Math.round(performance.now() - started);
-    setEngine(true, "Proxy engine " + (data.engine || "") + " · " + latency + " ms");
+    setEngine(true, "Engine " + (data.engine || "") + " · " + latency + " ms");
   } catch {
-    setEngine(false, "Proxy engine unreachable");
+    setEngine(false, "Engine unreachable");
   }
 }
 
@@ -252,7 +252,7 @@ function createTab(options = {}) {
   const iframe = document.createElement("iframe");
   iframe.className = "page-frame";
   iframe.hidden = true;
-  iframe.title = "Proxied website";
+  iframe.title = "Website";
   iframe.setAttribute(
     "sandbox",
     "allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads allow-pointer-lock",
@@ -468,7 +468,7 @@ function navigate(tab, raw, options = {}) {
     showTabError(tab, {
       code: "INVALID_URL",
       title: "That address is not valid",
-      description: "The proxy could not read the address you entered.",
+      description: "The app could not read the address you entered.",
       detail: target,
       hint: "Check the spelling, then try again.",
     });
@@ -479,7 +479,7 @@ function navigate(tab, raw, options = {}) {
     showTabError(tab, {
       code: "SCHEME_NOT_ALLOWED",
       title: "Only web addresses are supported",
-      description: "The proxy loads HTTP and HTTPS pages only.",
+      description: "The app loads HTTP and HTTPS pages only.",
       detail: target,
       hint: "Use an address that starts with http:// or https://.",
     });
@@ -487,7 +487,7 @@ function navigate(tab, raw, options = {}) {
   }
 
   if (!state.config) {
-    toast("The proxy is not configured. Open Diagnostics.");
+    toast("The app is not configured. Open Diagnostics.");
     return;
   }
 
@@ -611,7 +611,7 @@ async function failFrame(tab, reason) {
     showTabError(tab, {
       code: "SESSION_EXPIRED",
       title: "The link needs the access key again",
-      description: "The browser lost the access cookie for this proxy.",
+      description: "The browser lost the access cookie for this app.",
       hint: "Open the access link from the last message again.",
     });
     return;
@@ -619,8 +619,8 @@ async function failFrame(tab, reason) {
   if (!probe.ok) {
     showTabError(tab, {
       code: "PROXY_OFFLINE",
-      title: "The proxy is offline",
-      description: "The page could not reach the proxy engine. The public link may have expired.",
+      title: "The engine is offline",
+      description: "The page could not reach the engine. The public link may have expired.",
       hint: "Open the link again. If the page still fails, ask for a new link.",
     });
     return;
@@ -628,7 +628,7 @@ async function failFrame(tab, reason) {
   showTabError(tab, {
     code: "EMPTY_PAGE",
     title: "This site did not load",
-    description: "The proxy engine is online, but the site did not send a page you can see.",
+    description: "The engine is online, but the site did not send a page you can see.",
     detail: tab.url || "",
     hint: "Some sites block proxies or need sign-in scripts. Try the site again, or open Diagnostics.",
   });
@@ -640,7 +640,7 @@ function onFrameTimeout(tab) {
   showTabError(tab, {
     code: "NO_RESPONSE",
     title: "The page did not load",
-    description: "The browser did not get a page from the proxy engine.",
+    description: "The browser did not get a page from the engine.",
     hint:
       "A browser extension, the local firewall or a managed network policy can block local addresses. Open Diagnostics to check the content origin.",
   });
@@ -668,9 +668,9 @@ function syncToolbar() {
   els.statusNote.textContent = tab.error
     ? tab.error.code || "Error"
     : isHttps
-      ? "Proxied · HTTPS"
+      ? "HTTPS"
       : isHttp
-        ? "Proxied · HTTP"
+        ? "HTTP"
         : "HTTP + HTTPS";
 }
 
@@ -898,7 +898,7 @@ function renderDiagnostics(data) {
   parts.push(
     '<section class="section"><div class="diag-hero ' + (allOk ? "ok" : "bad") + '">' +
       '<span class="big-dot"></span><div>' +
-      "<strong>" + (allOk ? "Proxy is healthy" : "Proxy needs attention") + "</strong>" +
+      "<strong>" + (allOk ? "Engine is healthy" : "Engine needs attention") + "</strong>" +
       "<small>" +
       (allOk
         ? "The engine and both origins answered."
@@ -935,7 +935,7 @@ function renderDiagnostics(data) {
     checkRow(
       "Content origin",
       content.ok
-        ? "The browser reached the proxy content origin"
+        ? "The browser reached the content origin"
         : "The browser could not reach the content origin: " + content.detail,
       content.ok,
       content.ms + " ms",
@@ -1133,7 +1133,7 @@ function bindChrome() {
   els.omnibox.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       els.omnibox.value = activeTab()?.url || "";
-      els.omniDirty = false;
+      state.omniDirty = false;
       els.omnibox.blur();
     }
   });
@@ -1217,7 +1217,7 @@ async function boot() {
   initTheme();
   paintQuickTiles();
   bindChrome();
-  setEngine(false, "Starting proxy engine");
+  setEngine(false, "Starting engine");
 
   try {
     const response = await fetch("/api/config", { cache: "no-store" });
@@ -1226,8 +1226,8 @@ async function boot() {
     state.contentOrigin = state.config.contentOrigin;
     window.__bfpxVersion = state.config.version;
   } catch (error) {
-    setEngine(false, "Proxy configuration unavailable");
-    toast("Cannot read the proxy configuration. Open Diagnostics.");
+    setEngine(false, "Configuration unavailable");
+    toast("Cannot read the configuration. Open Diagnostics.");
   }
 
   createTab({ focus: true });
