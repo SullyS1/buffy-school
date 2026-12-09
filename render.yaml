@@ -3,3 +3,5 @@ services:
     name: buffy-school
     runtime: docker
     plan: free
+    branch: main
+    autoDeploy: true
