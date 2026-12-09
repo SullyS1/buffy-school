@@ -111,7 +111,7 @@
     if (!items.length) {
       body.innerHTML =
         '<div class="library-empty">' +
-        (section === "bookmarks" ? "No bookmarks yet. Use the star." : "No pages visited yet.") +
+        (section === "bookmarks" ? "No bookmarks yet. Use the star or the menu." : "No pages visited yet.") +
         "</div>";
       return;
     }
@@ -207,11 +207,26 @@
   // The menu item opens the panel. Stop this click, so the document handler
   // above does not close the panel in the same tick.
   if (menu) {
+    const libraryItem = menu.querySelector("[data-command='library']");
+    if (libraryItem) {
+      const bookmarkItem = document.createElement("button");
+      bookmarkItem.className = "menu-item";
+      bookmarkItem.dataset.command = "bookmark-page";
+      bookmarkItem.innerHTML = "<span>Bookmark this page</span>";
+      libraryItem.after(bookmarkItem);
+    }
     menu.addEventListener("click", (event) => {
-      const item = event.target.closest("[data-command='library']");
+      const item = event.target.closest("[data-command]");
       if (!item) return;
-      event.stopPropagation();
-      openPanel();
+      const command = item.dataset.command;
+      if (command === "library") {
+        event.stopPropagation();
+        openPanel();
+      } else if (command === "bookmark-page") {
+        event.stopPropagation();
+        toggleBookmark();
+        closePanel();
+      }
     });
   }
 })();
