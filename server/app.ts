@@ -42,17 +42,17 @@ function constantTimeEqual(a: string, b: string): boolean {
 
 function accessPage(): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>Access key</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Access key · Buffy School</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0a0d14;color:#e9eefb;
 font-family:system-ui,sans-serif}main{width:min(380px,90vw);padding:28px;border:1px solid rgba(255,255,255,.1);
 border-radius:18px;background:#12161f}h1{font-size:18px;margin:0 0 8px}p{color:#98a1b5;font-size:13px;
 margin:0 0 16px;line-height:1.5}input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;
 border:1px solid rgba(255,255,255,.14);background:#0a0d14;color:#e9eefb;font-size:14px}button{margin-top:10px;
 width:100%;padding:10px;border:0;border-radius:10px;background:#6f9dff;color:#06101f;font-weight:650;cursor:pointer}</style>
-</head><body><main><h1>This proxy is protected</h1>
-<p>Enter the access key from the link you were given.</p>
+</head><body><main><h1>Buffy School is protected</h1>
+<p>Enter the access key. It is the password for this app. The access lasts one day.</p>
 <form method="get" action="/"><input name="key" type="password" autofocus aria-label="Access key">
-<button type="submit">Open proxy</button></form></main></body></html>`;
+<button type="submit">Open Buffy School</button></form></main></body></html>`;
 }
 
 function accessGate(req: Request, url: URL): Response | null {
