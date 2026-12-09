@@ -37,7 +37,16 @@ git push -u origin main
 
 ## Deploy with Render (free)
 
-Render runs the Dockerfile and gives you an HTTPS link.
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/SullyS1/buffy-proxy)
+
+This button opens Render with this repo. Sign in with GitHub, set
+`PX_ACCESS_KEY`, and click Apply. Render builds the Dockerfile and gives you
+`https://<service>.onrender.com/?key=<your key>`.
+
+GitHub stores the code. It does not run Node servers, and GitHub Pages serves
+static files only, so it cannot run this app. Render is a separate free host.
+
+Manual steps, if you do not use the button:
 
 1. Push this repo to GitHub.
 2. In Render, choose **New > Blueprint** and pick the repo.
