@@ -8,6 +8,7 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/library.css">
 </head>
 <body>
   <div class="app">
@@ -60,6 +61,9 @@
         </form>
 
         <div class="toolbar-tools">
+          <button class="icon-btn" id="bookmark-btn" title="Bookmark this page" aria-label="Bookmark this page" aria-pressed="false">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 3.2 2.1 4.2 4.7.7-3.4 3.3.8 4.6L10 13.8 5.8 16l.8-4.6L3.2 8.1l4.7-.7L10 3.2Z"/></svg>
+          </button>
           <button class="icon-btn" id="open-external" title="Open in new tab" aria-label="Open in new tab">
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.2 4h4.8v4.8M15.4 4.6 9.2 10.8"/><path d="M14.6 11.5v3.3a1.2 1.2 0 0 1-1.2 1.2H5.2A1.2 1.2 0 0 1 4 14.8V6.4a1.2 1.2 0 0 1 1.2-1.2h3.4"/></svg>
           </button>
@@ -110,11 +114,25 @@
     <button class="menu-item" data-command="new-tab"><span>New tab</span><kbd>Ctrl T</kbd></button>
     <button class="menu-item" data-command="reload"><span>Reload page</span><kbd>Ctrl R</kbd></button>
     <button class="menu-item" data-command="diagnostics"><span>Diagnostics</span></button>
+    <button class="menu-item" data-command="library"><span>Bookmarks and history</span></button>
     <button class="menu-item" data-command="theme"><span>Toggle theme</span></button>
     <div class="menu-sep"></div>
     <button class="menu-item" data-command="reset"><span>Clear session cookies</span></button>
     <button class="menu-item" data-command="about"><span>About Buffy Proxy</span></button>
   </div>
+
+  <aside class="library" id="library" aria-label="Bookmarks and history" hidden>
+    <header class="library-head">
+      <div class="library-tabs" role="tablist" aria-label="Library sections">
+        <button class="library-tab is-active" data-library="bookmarks" role="tab">Bookmarks</button>
+        <button class="library-tab" data-library="history" role="tab">History</button>
+      </div>
+      <button class="icon-btn" id="library-close" aria-label="Close bookmarks and history">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg>
+      </button>
+    </header>
+    <div class="library-body" id="library-body"></div>
+  </aside>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
@@ -154,7 +172,7 @@
           </a>
           <a class="quick" href="#" data-url="https://duckduckgo.com/">
             <span class="quick-tile" data-hue="150">D</span>
-            <span class="quick-meta"><b>DuckDuckGo</b><small>duckduckgo.com</small></span>
+            <span class="quick-meta"><b>DuckDuckGo</b></span>
           </a>
           <a class="quick" href="#" data-url="https://archive.org/">
             <span class="quick-tile" data-hue="40">A</span>
