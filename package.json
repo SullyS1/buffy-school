@@ -1,0 +1,15 @@
+{
+  "name": "buffy-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A modular, browser-style web proxy with SSRF protection.",
+  "type": "module",
+  "scripts": {
+    "start": "node server/run.ts",
+    "start:bun": "bun run server/run.ts",
+    "test": "bun test"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}
