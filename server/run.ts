@@ -29,7 +29,7 @@ const servers: Array<{ stop(closeActive: boolean): unknown }> = [];
 
 function banner() {
   console.log("");
-  console.log("  Buffy Proxy " + config.version);
+  console.log("  Buffy School " + config.version);
   console.log("  Browser UI      http://" + display + ":" + config.appPort);
   console.log(
     "  Content origin  " +

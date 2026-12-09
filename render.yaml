@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: buffy-proxy
+    name: buffy-school
     runtime: docker
     plan: free
     envVars:

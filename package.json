@@ -1,5 +1,5 @@
 {
-  "name": "buffy-proxy",
+  "name": "buffy-school",
   "version": "1.0.0",
   "private": true,
   "description": "A modular, browser-style web proxy with SSRF protection.",

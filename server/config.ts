@@ -61,7 +61,7 @@ export const config = {
 
   userAgent:
     process.env.PX_USER_AGENT ??
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 BuffyProxy/1.0",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 BuffySchool/1.0",
 };
 
 export type AppConfig = typeof config;
