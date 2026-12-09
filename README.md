@@ -23,6 +23,10 @@ To get a public URL, deploy the code to a host that runs Node or Docker:
 3. Click **Apply**. Render builds the Dockerfile and shows a URL.
 4. Open that URL. No key or other setup is needed.
 
+`render.yaml` uses the service name `buffy-school`. Render matches this name
+exactly. If your service has another name, change `name:` to match it, or
+rename the service in Render.
+
 The blueprint deploys without a password, so anyone with the link can use the
 app. To add a password, set `PX_ACCESS_KEY` in Render, then open the site with
 `?key=<your key>` once. The app sets a cookie for one day.
