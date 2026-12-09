@@ -2,7 +2,7 @@
   "name": "buffy-school",
   "version": "1.0.0",
   "private": true,
-  "description": "A modular, browser-style web proxy with SSRF protection.",
+  "description": "Buffy School — a browser-style study app with tabs, bookmarks and history.",
   "type": "module",
   "scripts": {
     "start": "node server/run.ts",
