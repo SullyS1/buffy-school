@@ -23,16 +23,18 @@ To get a public URL, deploy the code to a host that runs Node or Docker:
 3. Type an access key that you choose. It is a password for your app.
 4. Click **Apply**. Render builds the Dockerfile and shows a URL.
 
-Open the URL once with the key: `https://<service>.onrender.com/?key=<your key>`.
-The app sets a cookie, and the address bar then shows the plain service URL.
+Open the URL with the key, for example
+`https://<service>.onrender.com/?key=<your key>`. The app sets a cookie, and
+the address bar then shows the plain service URL. The cookie lasts one day.
+After that, open the keyed link again.
 
 Use a long key with letters, digits and `-` or `_`. The key stops strangers from
 using your server.
 
 Render may add a suffix to the service name, so use the exact URL it shows. The
 free plan sleeps after idle time; the first request then takes about a minute.
-Railway and Fly work the same way: build the Dockerfile, set `PX_ACCESS_KEY`,
-and use the `PORT` variable they provide.
+Railway works the same way: build the Dockerfile, set `PX_ACCESS_KEY`, and use
+the `PORT` variable it provides.
 
 ## Run locally
 
@@ -50,23 +52,6 @@ PX_SINGLE_ORIGIN=1 PX_HOST=0.0.0.0 PX_APP_PORT=8080 PX_ACCESS_KEY=choose-a-key n
 ```
 
 Then open `http://127.0.0.1:8080/?key=choose-a-key`.
-
-## Copy the code to your own GitHub (optional)
-
-You do not need this step for the repo above. Use it only to make your own
-copy.
-
-Create the empty repository on GitHub first. Do not add a README or a
-`.gitignore` there.
-
-```bash
-git branch -M main
-git remote add origin https://github.com/<you>/<repo>.git
-git push -u origin main
-```
-
-Then use your repo in the Render deploy link, or choose **New > Blueprint** in
-Render and pick the repo.
 
 ## Environment variables
 
