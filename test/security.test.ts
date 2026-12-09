@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { isPrivateAddress, assertSafeUrl, BLOCKED_RANGE_SUMMARY } from "../server/ssrf";
 import { ProxyError } from "../server/errors";
 import { CookieJar, parseCookieHeader } from "../server/cookies";
+import { detectChallenge } from "../server/challenge";
 import {
   decodeTarget,
   encodeTarget,
@@ -99,6 +100,43 @@ describe("URL policy", () => {
   test("rejects malformed URLs", () => {
     expect(() => assertSafeUrl("not a url")).toThrow(ProxyError);
     expect(() => assertSafeUrl("https://")).toThrow(ProxyError);
+  });
+});
+
+describe("bot check detection", () => {
+  const target = "https://www.chess.com/";
+
+  test("uses the Cloudflare mitigation header", () => {
+    const hit = detectChallenge(403, new Headers({ "cf-mitigated": "challenge" }), "<html></html>", target);
+    expect(hit?.vendor).toBe("Cloudflare");
+    expect(hit?.detail).toContain("chess.com");
+  });
+
+  test("detects a Cloudflare interstitial page", () => {
+    const html =
+      '<html><head><title>Just a moment...</title></head><body>' +
+      '<script>window._cf_chl_opt={};</script></body></html>';
+    expect(detectChallenge(403, new Headers(), html, target)?.vendor).toBe("Cloudflare");
+  });
+
+  test("detects a Cloudflare block page", () => {
+    const html = "<html><head><title>Attention Required! | Cloudflare</title></head><body>blocked</body></html>";
+    expect(detectChallenge(403, new Headers(), html, target)?.detail).toContain("blocked the proxy");
+  });
+
+  test("detects an Amazon robot check", () => {
+    const html = '<html><head><title>Robot Check</title></head><body>Enter the characters</body></html>';
+    const hit = detectChallenge(200, new Headers(), html, "https://www.amazon.com/");
+    expect(hit?.detail).toContain("amazon.com");
+  });
+
+  test("ignores a normal login form with reCAPTCHA", () => {
+    const html = '<html><head><title>Sign in</title></head><body><div class="g-recaptcha"></div></body></html>';
+    expect(detectChallenge(200, new Headers(), html, "https://example.com/login")).toBeNull();
+  });
+
+  test("ignores a plain error page", () => {
+    expect(detectChallenge(403, new Headers(), "<html><head><title>Forbidden</title></head></html>", target)).toBeNull();
   });
 });
 
