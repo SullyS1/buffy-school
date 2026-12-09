@@ -1,5 +1,5 @@
 /**
- * Buffy Proxy — browser shell.
+ * Buffy School — browser shell.
  *
  * The parent app owns tabs, history and the address bar. Proxied pages live in
  * iframes on a separate origin and send navigation/state events over
@@ -442,7 +442,7 @@ function renderTab(tab) {
 
   if (tab.id === state.activeId) {
     const prefix = tab.title && tab.title !== "New Tab" ? tab.title + " — " : "";
-    document.title = prefix + "Buffy Proxy";
+    document.title = prefix + "Buffy School";
   }
 }
 
@@ -1058,7 +1058,7 @@ function runCommand(command) {
       clearSession();
       break;
     case "about":
-      toast("Buffy Proxy " + (state.config?.version || "1.0.0") + " · Bun engine · SSRF guarded");
+      toast("Buffy School " + (state.config?.version || "1.0.0") + " · Bun engine · SSRF guarded");
       break;
     default:
       break;
