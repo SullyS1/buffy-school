@@ -130,6 +130,19 @@ describe("bot check detection", () => {
     expect(hit?.detail).toContain("amazon.com");
   });
 
+  test("detects Google's unusual traffic page with a 200 status", () => {
+    const html =
+      '<html><head><title>https://www.google.com/search</title></head><body>' +
+      "Our systems have detected unusual traffic from your computer network." +
+      '<div class="g-recaptcha"></div></body></html>';
+    expect(detectChallenge(200, new Headers(), html, "https://www.google.com/search?q=test")).not.toBeNull();
+  });
+
+  test("ignores a normal page titled Security check settings", () => {
+    const html = '<html><head><title>Security check settings</title></head><body><p>Change your password.</p></body></html>';
+    expect(detectChallenge(200, new Headers(), html, "https://example.com/settings")).toBeNull();
+  });
+
   test("ignores a normal login form with reCAPTCHA", () => {
     const html = '<html><head><title>Sign in</title></head><body><div class="g-recaptcha"></div></body></html>';
     expect(detectChallenge(200, new Headers(), html, "https://example.com/login")).toBeNull();
