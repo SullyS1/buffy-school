@@ -2,7 +2,7 @@ name: Keep Buffy School awake
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "5,15,25,35,45,55 * * * *"
   workflow_dispatch:
 
 jobs:
@@ -17,4 +17,9 @@ jobs:
             echo "Set the repository variable BUFFY_URL to the app URL."
             exit 0
           fi
+          case "$APP_URL" in
+            http://*|https://*) ;;
+            *) echo "BUFFY_URL must start with http:// or https://"; exit 1 ;;
+          esac
+          APP_URL="${APP_URL%/}"
           curl -fsS --max-time 120 --retry 2 --retry-delay 5 "$APP_URL/api/health" > /dev/null
