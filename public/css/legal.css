@@ -1,6 +1,12 @@
 /* Legal notice and Terms page. */
 
+.newtab-inner {
+  display: flex;
+  flex-direction: column;
+}
+
 .newtab-legal {
+  order: 1;
   width: min(100%, 720px);
   margin: 22px auto 0;
   padding: 14px 16px;
@@ -9,8 +15,18 @@
   background: color-mix(in srgb, var(--danger) 7%, transparent);
   color: var(--muted);
   font-size: 12px;
+  font-weight: 700;
   line-height: 1.6;
   text-align: left;
+}
+
+.quick-links,
+.feature-grid {
+  order: 2;
+}
+
+.newtab-foot {
+  order: 3;
 }
 
 .newtab-legal strong {
@@ -22,9 +38,20 @@
 }
 
 .status-legal {
-  color: var(--faint);
+  color: var(--muted);
   text-decoration: none;
   white-space: nowrap;
+}
+
+/* The deployed page may still carry a malformed open-external icon path. */
+#open-external svg {
+  display: none;
+}
+
+#open-external::before {
+  content: "\2197";
+  font-size: 16px;
+  line-height: 1;
 }
 
 .status-legal:hover {
