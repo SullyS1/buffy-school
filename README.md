@@ -35,6 +35,14 @@ free plan sleeps after idle time; the first request then takes about a minute.
 Railway works the same way: build the Dockerfile and use the `PORT` variable
 it provides.
 
+### Keep the free service awake
+
+Render free services sleep after 15 idle minutes. The workflow in
+`.github/workflows/keep-alive.yml` opens `/api/health` every 10 minutes to keep
+one service awake for free. Set the GitHub Actions variable `BUFFY_URL` to your
+Render URL first (Settings → Secrets and variables → Actions → Variables). The
+free 750 hours cover one service for a full month.
+
 ## Run locally
 
 ```bash
