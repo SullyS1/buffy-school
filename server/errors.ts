@@ -148,7 +148,7 @@ export const ERROR_SPECS: Record<ProxyErrorCode, ErrorSpec> = {
     status: 403,
     title: "This site checks for bots",
     description:
-      "The website asked for a human check (a bot or robot test). This check comes from the website, not from Buffy. Buffy cannot pass it for you.",
+      "The website asked for a human check (a bot or robot test). This check comes from the website, not from Radar. Radar cannot pass it for you.",
     hint: "The check needs a real browser and a person. Open the site in your own browser with the button below.",
     retryable: false,
   },
