@@ -1,6 +1,6 @@
-# Buffy School
+# Radar
 
-Buffy School is a browser-style study app. It opens websites inside the app,
+Radar is a browser-style study app. It opens websites inside the app,
 keeps cookies on the server, and blocks private network addresses (SSRF). The
 UI has tabs, history, dark mode, diagnostics and a mobile layout.
 
@@ -23,7 +23,7 @@ To get a public URL, deploy the code to a host that runs Node or Docker:
 3. Click **Apply**. Render builds the Dockerfile and shows a URL.
 4. Open that URL. No key or other setup is needed.
 
-`render.yaml` uses the service name `buffy-school`. Render matches this name
+`render.yaml` uses the service name `radar`. Render matches this name
 exactly. If your service has another name, change `name:` to match it, or
 rename the service in Render.
 
@@ -39,7 +39,7 @@ it provides.
 
 Render free services sleep after 15 idle minutes. The workflow in
 `.github/workflows/keep-alive.yml` opens `/api/health` every 10 minutes to keep
-one service awake for free. Set the GitHub Actions variable `BUFFY_URL` to your
+one service awake for free. Set the GitHub Actions variable `RADAR_URL` to your
 Render URL first (Settings → Secrets and variables → Actions → Variables). The
 free 750 hours cover one service for a full month. This is best effort: GitHub
 can delay or pause the schedule after 60 days without repo activity, and Render
@@ -70,7 +70,7 @@ Then open `http://127.0.0.1:8080/`.
 | `PX_APP_PORT` | 8787 | UI port (single-origin mode uses this port for everything) |
 | `PX_CONTENT_PORT` | 8788 | Content port in two-origin mode |
 | `PX_SINGLE_ORIGIN` | off | Serve UI and content from one origin |
-| `PX_USER_AGENT` | `BuffySchool/1.0` | User-Agent sent to sites |
+| `PX_USER_AGENT` | `Radar/1.0` | User-Agent sent to sites |
 | `PX_ALLOW_PRIVATE` | off | Allow private network targets (do not enable in public) |
 | `PX_TIMEOUT_MS` | 20000 | Upstream fetch timeout |
 | `PX_MAX_DOCUMENT_BYTES` | 4 MiB | Largest HTML/CSS document to rewrite |
