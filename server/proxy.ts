@@ -147,6 +147,28 @@ function decodeBody(bytes: Uint8Array, contentType: string): string {
   return new TextDecoder("utf-8").decode(bytes);
 }
 
+/**
+ * DuckDuckGo's main page is a JavaScript app that cannot boot through the
+ * proxy. Its HTML endpoint returns the same results and works here.
+ */
+function preferLite(target: string): string {
+  try {
+    const url = new URL(target);
+    if (
+      (url.hostname === "duckduckgo.com" || url.hostname === "www.duckduckgo.com") &&
+      url.pathname === "/" &&
+      url.searchParams.has("q")
+    ) {
+      const lite = new URL("https://html.duckduckgo.com/html/");
+      lite.search = url.search;
+      return lite.href;
+    }
+  } catch {
+    /* keep the original target */
+  }
+  return target;
+}
+
 export class ProxyEngine {
   readonly stats: ProxyStats = {
     startedAt: Date.now(),
@@ -306,7 +328,7 @@ export class ProxyEngine {
 
     let target: string;
     if (url.pathname.startsWith("/p/")) {
-      target = decodeTarget(url.pathname.slice(3).split("/")[0] ?? "");
+      target = preferLite(decodeTarget(url.pathname.slice(3).split("/")[0] ?? ""));
     } else {
       // Catch-all for URLs that page scripts build themselves. Resolve them
       // against the page that made the request (the Referer header).
