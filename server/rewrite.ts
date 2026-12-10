@@ -3,8 +3,8 @@
  *
  * Every absolute http(s) URL is replaced with a proxy URL so the browser keeps
  * talking to the proxy content origin. Relative URLs can stay as they are: the
- * content server resolves them against the Referer page (see proxy.ts), which
- * also keeps JavaScript-built URLs working.
+ * content server resolves them against the Referer page, or against the last
+ * page in the session when the browser sends no Referer (see proxy.ts). This also keeps JavaScript-built URLs working.
  */
 
 import { ProxyError } from "./errors.ts";
@@ -112,8 +112,9 @@ export function relativeProxyTarget(
   search: string,
   referer: string | null,
   contentOrigin: string,
+  fallbackBase: string | null = null,
 ): string | null {
-  const base = upstreamFromProxyUrl(referer, contentOrigin);
+  const base = upstreamFromProxyUrl(referer, contentOrigin) ?? fallbackBase;
   if (!base) return null;
   const safeSearch = sanitizeSearch(search);
   try {
@@ -126,6 +127,27 @@ export function relativeProxyTarget(
   } catch {
     return null;
   }
+}
+
+/**
+ * Pick the last HTML page as a base for a relative request. This is a
+ * best-effort fallback for browsers that send no Referer. It is limited to
+ * same-origin GET and HEAD requests, so a cross-site request cannot borrow the
+ * session's last page.
+ */
+export function fallbackBaseFor(
+  referer: string | null,
+  contentOrigin: string,
+  secFetchSite: string | null,
+  method: string,
+  lastDocument: string | null,
+): string | null {
+  if (!lastDocument) return null;
+  if ((secFetchSite ?? "").trim().toLowerCase() !== "same-origin") return null;
+  const verb = method.toUpperCase();
+  if (verb !== "GET" && verb !== "HEAD") return null;
+  if (upstreamFromProxyUrl(referer, contentOrigin)) return null;
+  return lastDocument;
 }
 
 function unescapeAmpersand(value: string): string {
@@ -222,6 +244,14 @@ export function rewriteDocument(
   // Meta CSP, X-Frame-Options and similar tags would block the proxy bridge.
   html = html.replace(
     /<meta\b[^>]*http-equiv\s*=\s*["']?(?:content-security-policy(?:-report-only)?|x-frame-options)["']?[^>]*>/gi,
+    "",
+  );
+
+  // A no-referrer meta tag hides the page URL from the proxy. Relative links
+  // and scripts then lose their base, so remove it. The proxied response uses
+  // referrer-policy: same-origin instead.
+  html = html.replace(
+    /<meta\b[^>]*\bname\s*=\s*(?:"referrer"|'referrer'|referrer)(?=[\s/>])[^>]*>/gi,
     "",
   );
 
