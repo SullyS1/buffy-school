@@ -33,7 +33,50 @@ export function decodeTarget(encoded: string): string {
 }
 
 export function proxyUrlFor(target: string, contentOrigin: string): string {
-  return `${contentOrigin}${PROXY_SEGMENT}${encodeTarget(target)}`;
+  let suffix = "";
+  try {
+    const url = new URL(target);
+    suffix = url.pathname + url.search;
+  } catch {
+    suffix = "";
+  }
+  return `${contentOrigin}${PROXY_SEGMENT}${encodeTarget(target)}${suffix}`;
+}
+
+/**
+ * A proxy URL keeps the upstream path after the encoded target, so scripts that
+ * resolve a relative URL against their own address still land on the right
+ * upstream address. `/p/<b64>/dir/app.js` plus `./chunk.js` gives
+ * `/p/<b64>/dir/chunk.js`.
+ */
+export function splitProxyPath(pathname: string): { encoded: string; rest: string } {
+  const after = pathname.startsWith(PROXY_SEGMENT)
+    ? pathname.slice(PROXY_SEGMENT.length)
+    : pathname.replace(/^\//, "");
+  const slash = after.indexOf("/");
+  if (slash === -1) return { encoded: after, rest: "" };
+  return { encoded: after.slice(0, slash), rest: after.slice(slash) };
+}
+
+function sanitizeSearch(search: string): string {
+  if (!search) return "";
+  const params = new URLSearchParams(search);
+  params.delete("__hop");
+  const text = params.toString();
+  return text ? `?${text}` : "";
+}
+
+/** Resolve a /p/ path (with its optional upstream path) to the upstream URL. */
+export function targetFromProxyPath(pathname: string, search = ""): string {
+  const { encoded, rest } = splitProxyPath(pathname);
+  const decoded = decodeTarget(encoded);
+  if (!rest || rest === "/") return decoded;
+  const safeRest = rest.startsWith("//") ? "/" + rest.replace(/^\/+/, "") : rest;
+  try {
+    return new URL(safeRest + sanitizeSearch(search), decoded).href;
+  } catch {
+    throw new ProxyError("INVALID_URL", "The proxy link is not valid.");
+  }
 }
 
 /** Read the upstream URL from a proxy URL such as http://host:port/p/<b64>. */
@@ -44,11 +87,38 @@ export function upstreamFromProxyUrl(
   if (!value) return null;
   try {
     const url = new URL(value);
-    if (url.origin !== contentOrigin) return null;
+    // A single-origin deployment uses relative proxy URLs, so any host is fine.
+    if (contentOrigin && url.origin !== contentOrigin) return null;
     if (!url.pathname.startsWith(PROXY_SEGMENT)) return null;
-    const encoded = url.pathname.slice(PROXY_SEGMENT.length).split("/")[0];
+    const { encoded } = splitProxyPath(url.pathname);
     if (!encoded) return null;
-    return Buffer.from(encoded, "base64url").toString("utf8");
+    return targetFromProxyPath(url.pathname, url.search);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Resolve a path the page scripts asked for against the page that made the
+ * request. Handles both proxy paths with a broken payload and plain paths such
+ * as `/r2/assets/app.js` that hit the proxy origin by mistake.
+ */
+export function relativeProxyTarget(
+  pathname: string,
+  search: string,
+  referer: string | null,
+  contentOrigin: string,
+): string | null {
+  const base = upstreamFromProxyUrl(referer, contentOrigin);
+  if (!base) return null;
+  const safeSearch = sanitizeSearch(search);
+  try {
+    if (pathname.startsWith(PROXY_SEGMENT)) {
+      const page = new URL(base);
+      if (!page.pathname.endsWith("/")) page.pathname = page.pathname.replace(/[^/]*$/, "");
+      return new URL(pathname.slice(PROXY_SEGMENT.length) + safeSearch, page).href;
+    }
+    return new URL(pathname + safeSearch, base).href;
   } catch {
     return null;
   }
@@ -73,7 +143,7 @@ function mapUrl(raw: string, base: string, origin: string): string {
     return raw;
   }
   if (absolute.protocol !== "http:" && absolute.protocol !== "https:") return raw;
-  return `${origin}${PROXY_SEGMENT}${encodeTarget(absolute.href)}`;
+  return proxyUrlFor(absolute.href, origin);
 }
 
 function mapSrcset(value: string, base: string, origin: string): string {
