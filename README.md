@@ -43,8 +43,9 @@ restarts the app. A push to `main` starts a new deploy. If you delete the
 service, a new service gets a new URL.
 
 Check the app: open `https://your-url/api/health`. You should see
-`{"ok":true,...}`. If the page does not load, open the service and click
-**Logs**.
+`{"ok":true,...}`. If the deploy fails or the page does not load, open the
+service and click **Logs**. The app must listen on the `PORT` variable that
+Render sets. The Dockerfile already does this.
 
 #### Keep the free service awake
 
