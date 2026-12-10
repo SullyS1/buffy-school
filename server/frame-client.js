@@ -50,9 +50,13 @@
   }
 
   function decodeProxyUrl(value) {
-    if (value.indexOf(prefix) !== 0) return null;
+    if (!value || value.indexOf(prefix) !== 0) return null;
     var rest = value.slice(prefix.length).split(/[?#]/)[0];
     return rest ? unb64(rest) : null;
+  }
+
+  function upstreamBase() {
+    return decodeProxyUrl(current) || current;
   }
 
   function proxify(value) {
@@ -71,7 +75,7 @@
       return proxyOrigin + text;
     }
     try {
-      var absolute = new URL(text, current);
+      var absolute = new URL(text, upstreamBase());
       if (absolute.protocol !== "http:" && absolute.protocol !== "https:") return value;
       var encoded = b64(absolute.href);
       return encoded ? prefix + encoded : value;
@@ -79,6 +83,32 @@
       return value;
     }
   }
+
+  // Scripts that the page adds after load must also go through the proxy.
+  // Without this, relative script URLs hit the proxy origin and return 404.
+  try {
+    var scriptSrc = Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype, "src");
+    if (scriptSrc && scriptSrc.set) {
+      Object.defineProperty(HTMLScriptElement.prototype, "src", {
+        configurable: true,
+        enumerable: scriptSrc.enumerable,
+        get: scriptSrc.get,
+        set: function (value) {
+          scriptSrc.set.call(this, proxify(value));
+        },
+      });
+    }
+  } catch (error) {}
+
+  try {
+    var nativeSetAttribute = Element.prototype.setAttribute;
+    Element.prototype.setAttribute = function (name, value) {
+      if (this.tagName === "SCRIPT" && String(name).toLowerCase() === "src") {
+        value = proxify(value);
+      }
+      return nativeSetAttribute.call(this, name, value);
+    };
+  } catch (error) {}
 
   function hostOf(url) {
     try {
@@ -141,7 +171,18 @@
   function rewriteElement(element) {
     if (!element || element.nodeType !== 1) return;
     var tag = element.tagName ? element.tagName.toUpperCase() : "";
-    if (tag === "SCRIPT" || tag === "SCRIPT" /* never reload an executed script */) return;
+    if (tag === "SCRIPT") {
+      var scriptValue = element.getAttribute && element.getAttribute("src");
+      if (scriptValue) {
+        var mappedScript = proxify(scriptValue);
+        if (mappedScript !== scriptValue) {
+          try {
+            element.setAttribute("src", mappedScript);
+          } catch (error) {}
+        }
+      }
+      return;
+    }
 
     for (var i = 0; i < REWRITE_ATTRS.length; i++) {
       var name = REWRITE_ATTRS[i];
@@ -181,7 +222,7 @@
     }
     rewriteElement(root);
     var nodes = root.querySelectorAll(
-      "a[href],img[src],link[href],form[action],source[src],video[src],video[poster],audio[src],iframe[src],input[src],object[data]",
+      "a[href],img[src],link[href],form[action],source[src],video[src],video[poster],audio[src],iframe[src],input[src],object[data],script[src]",
     );
     for (var i = 0; i < nodes.length; i++) rewriteElement(nodes[i]);
   }
