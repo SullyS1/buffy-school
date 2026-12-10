@@ -56,7 +56,7 @@ export const config = {
   searchTemplate:
     process.env.PX_SEARCH_URL ?? "https://html.duckduckgo.com/html/?q=",
 
-  userAgent: process.env.PX_USER_AGENT ?? "BuffySchool/1.0",
+  userAgent: process.env.PX_USER_AGENT ?? "Radar/1.0",
 };
 
 export type AppConfig = typeof config;

@@ -1,5 +1,5 @@
 /**
- * Buffy School — browser shell.
+ * Radar — browser shell.
  *
  * The parent app owns tabs, history and the address bar. Proxied pages live in
  * iframes on a separate origin and send navigation/state events over
@@ -442,7 +442,7 @@ function renderTab(tab) {
 
   if (tab.id === state.activeId) {
     const prefix = tab.title && tab.title !== "New Tab" ? tab.title + " — " : "";
-    document.title = prefix + "Buffy School";
+    document.title = prefix + "Radar";
   }
 }
 
@@ -975,7 +975,7 @@ function renderDiagnostics(data) {
   );
 
   parts.push(
-    '<section class="section"><h3 class="section-title">Browser compatibility</h3><div class="checks">' +
+    '<section class="section"><h3 class="section-title">Browser compatibility</h3><div class="checks\">' +
       clientChecks()
         .map(([label, detail, ok]) => checkRow(label, detail, ok, ok ? "ok" : "missing"))
         .join("") +
@@ -1058,7 +1058,7 @@ function runCommand(command) {
       clearSession();
       break;
     case "about":
-      toast("Buffy School " + (state.config?.version || "1.0.0") + " · Bun engine · SSRF guarded");
+      toast("Radar " + (state.config?.version || "1.0.0") + " · Bun engine · SSRF guarded");
       break;
     default:
       break;
