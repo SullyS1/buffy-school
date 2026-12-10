@@ -12,39 +12,64 @@ It runs on Node 22.18+ (or Bun) and ships with a Dockerfile.
 The code is on GitHub at
 [github.com/SullyS1/buffy-school](https://github.com/SullyS1/buffy-school).
 GitHub stores the code. It does not run the app: GitHub Pages serves static
-files only.
+files only. Render runs it.
 
-To get a public URL, deploy the code to a host that runs Node or Docker:
+### Deploy on Render
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/SullyS1/buffy-school)
+You need a GitHub account and a Render account. Use the same account for both.
+The free plan needs no card.
 
-1. Click the button and sign in with GitHub.
-2. Keep the repository that Render shows. You do not make a new repository.
-3. Click **Apply**. Render builds the Dockerfile and shows a URL.
-4. Open that URL. No key or other setup is needed.
+1. Open [dashboard.render.com](https://dashboard.render.com). Click
+   **Get Started** and then **GitHub**.
+2. GitHub asks for access. Click **Install & Authorize**. Pick
+   **Only select repositories**, choose `buffy-school`, then click **Install**.
+3. In the Render Dashboard, click **New +** at the top right, then
+   **Blueprint**.
+4. Find `buffy-school` in the list and click **Connect**.
+5. Keep the Blueprint name that Render shows. Keep the branch **main**. Keep
+   the Blueprint Path **render.yaml**.
+6. Render lists one web service named `radar`, runtime Docker, plan Free.
+   Click **Deploy Blueprint**.
+7. Watch the top of the page. The state goes **Build in progress** →
+   **Deploying** → **Live**. This takes about 3 to 5 minutes.
+8. Click the service name. Copy the URL at the top of the page. It looks like
+   `https://radar-abcd.onrender.com`. Open it.
 
-`render.yaml` uses the service name `radar`. Render matches this name
-exactly. If your service has another name, change `name:` to match it, or
-rename the service in Render.
+That URL is your permanent Radar link. It does not change when you push code
+or when Render restarts the app. A push to `main` starts a new deploy.
+
+If the deploy fails, open the service and click **Logs**. The app must listen
+on the `PORT` variable that Render sets. The Dockerfile already does this.
+
+#### Keep the free service awake
+
+A free service stops after 15 minutes with no visitors. The next visitor waits
+about one minute. The repo has a free workflow that opens `/api/health` every
+10 minutes, so the service stays on.
+
+1. Copy the Render URL from step 8.
+2. Open [github.com/SullyS1/buffy-school](https://github.com/SullyS1/buffy-school)
+   and click **Settings** → **Secrets and variables** → **Actions**.
+3. Click the **Variables** tab, then **New repository variable**.
+4. Name: `RADAR_URL`. Value: your Render URL, with `https://` and no slash at
+   the end. Click **Add variable**.
+5. Click the **Actions** tab, then **Keep Radar awake** on the left, then
+   **Run workflow** → **Run workflow**.
+
+A green tick means the ping worked.
+
+The free plan gives 750 hours each month. One service that runs all month uses
+about 740. That is close to the limit. If the hours run out, Render stops all
+free services until the next month. Render can also restart a free service at
+any time. A paid plan ($7/month, **Starter**) never stops. Use **Change plan**
+on the service page if you need that.
 
 The app has no password. Anyone with the link can use it. An open proxy can be
-abused, and that can get the host rate-limited or suspended.
+abused, and that can get the host rate-limited or suspended. The free plan has
+0.1 CPU and 512 MB RAM, so pages load slower than on your computer.
 
-Render may add a suffix to the service name, so use the exact URL it shows. The
-free plan sleeps after idle time; the first request then takes about a minute.
 Railway works the same way: build the Dockerfile and use the `PORT` variable
 it provides.
-
-### Keep the free service awake
-
-Render free services sleep after 15 idle minutes. The workflow in
-`.github/workflows/keep-alive.yml` opens `/api/health` every 10 minutes to keep
-one service awake for free. Set the GitHub Actions variable `RADAR_URL` to your
-Render URL first (Settings → Secrets and variables → Actions → Variables). The
-free 750 hours cover one service for a full month. This is best effort: GitHub
-can delay or pause the schedule after 60 days without repo activity, and Render
-can restart a free service at any time. A paid Render plan is the only guarantee
-that the service stays on.
 
 ## Run locally
 
