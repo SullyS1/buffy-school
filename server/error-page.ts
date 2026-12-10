@@ -116,7 +116,7 @@ export function renderErrorPage(input: ErrorPageInput): string {
       <button data-action="diagnostics">Open diagnostics</button>
       <button data-action="home">New tab</button>
     </div>
-    <footer><span>Buffy School</span><span>HTTP ${input.status}</span></footer>
+    <footer><span>Radar</span><span>HTTP ${input.status}</span></footer>
   </main>
 <script>
 (function () {
