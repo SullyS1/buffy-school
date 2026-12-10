@@ -50,9 +50,26 @@
   }
 
   function decodeProxyUrl(value) {
-    if (!value || value.indexOf(prefix) !== 0) return null;
-    var rest = value.slice(prefix.length).split(/[?#]/)[0];
-    return rest ? unb64(rest) : null;
+    if (!value) return null;
+    var parsed;
+    try {
+      parsed = new URL(value, location.href);
+    } catch (error) {
+      return null;
+    }
+    if (parsed.pathname.indexOf("/p/") !== 0) return null;
+    var after = parsed.pathname.slice(3);
+    var slash = after.indexOf("/");
+    var encoded = slash === -1 ? after : after.slice(0, slash);
+    var tail = slash === -1 ? "" : after.slice(slash);
+    var base = encoded ? unb64(encoded) : null;
+    if (!base) return null;
+    if (!tail || tail === "/") return base + parsed.search + parsed.hash;
+    try {
+      return new URL(tail + parsed.search + parsed.hash, base).href;
+    } catch (error) {
+      return base;
+    }
   }
 
   function upstreamBase() {
