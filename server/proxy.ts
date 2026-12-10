@@ -6,10 +6,12 @@ import { renderErrorPage } from "./error-page.ts";
 import { TokenBucket } from "./rate-limit.ts";
 import { assertPublicHost, assertSafeUrl } from "./ssrf.ts";
 import {
-  decodeTarget,
   proxyUrlFor,
+  relativeProxyTarget,
   rewriteDocument,
   rewriteStylesheet,
+  splitProxyPath,
+  targetFromProxyPath,
   upstreamFromProxyUrl,
 } from "./rewrite.ts";
 import { contentOriginFromRequest } from "./origin.ts";
@@ -326,23 +328,27 @@ export class ProxyEngine {
       );
     }
 
+    const proxyPath = url.pathname.startsWith("/p/");
+    const { encoded } = splitProxyPath(url.pathname);
+    const looksEncoded = proxyPath && /^[A-Za-z0-9_-]+$/.test(encoded);
+
     let target: string;
-    if (url.pathname.startsWith("/p/")) {
-      target = preferLite(decodeTarget(url.pathname.slice(3).split("/")[0] ?? ""));
+    if (looksEncoded) {
+      target = preferLite(targetFromProxyPath(url.pathname, url.search));
     } else {
       // Catch-all for URLs that page scripts build themselves. Resolve them
       // against the page that made the request (the Referer header).
-      const base = upstreamFromProxyUrl(req.headers.get("referer"), contentOrigin);
-      if (!base) {
+      const resolved = relativeProxyTarget(
+        url.pathname,
+        url.search,
+        req.headers.get("referer"),
+        contentOrigin,
+      );
+      if (!resolved) {
+        if (proxyPath) throw new ProxyError("INVALID_URL", "The proxy link is not valid.");
         return this.blankResponse(req, contentOrigin);
       }
-      let resolved: URL;
-      try {
-        resolved = new URL(url.pathname + url.search, base);
-      } catch {
-        throw new ProxyError("INVALID_URL", "The relative URL could not be resolved.");
-      }
-      target = resolved.href;
+      target = preferLite(resolved);
       if (isNavigation && method === "GET") {
         // Keep the address bar and the tab history correct.
         return new Response(null, {
@@ -412,10 +418,12 @@ export class ProxyEngine {
             target: next.href,
           });
         }
+        const proxied = proxyUrlFor(next.href, contentOrigin);
+        const separator = proxied.includes("?") ? "&" : "?";
         return new Response(null, {
           status: 302,
           headers: {
-            location: `${proxyUrlFor(next.href, contentOrigin)}?__hop=${hop}`,
+            location: `${proxied}${separator}__hop=${hop}`,
             "cache-control": "no-store",
           },
         });
