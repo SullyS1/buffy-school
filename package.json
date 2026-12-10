@@ -1,8 +1,8 @@
 {
-  "name": "buffy-school",
+  "name": "radar",
   "version": "1.0.0",
   "private": true,
-  "description": "Buffy School — a browser-style study app with tabs, bookmarks and history.",
+  "description": "Radar — a browser-style study app with tabs, bookmarks and history.",
   "type": "module",
   "scripts": {
     "start": "node server/run.ts",

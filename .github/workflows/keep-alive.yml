@@ -1,4 +1,4 @@
-name: Keep Buffy School awake
+name: Keep Radar awake
 
 on:
   schedule:
@@ -11,15 +11,15 @@ jobs:
     steps:
       - name: Ping the app
         env:
-          APP_URL: ${{ vars.BUFFY_URL }}
+          APP_URL: ${{ vars.RADAR_URL }}
         run: |
           if [ -z "$APP_URL" ]; then
-            echo "Set the repository variable BUFFY_URL to the app URL."
+            echo "Set the repository variable RADAR_URL to the app URL."
             exit 0
           fi
           case "$APP_URL" in
             http://*|https://*) ;;
-            *) echo "BUFFY_URL must start with http:// or https://"; exit 1 ;;
+            *) echo "RADAR_URL must start with http:// or https://"; exit 1 ;;
           esac
           APP_URL="${APP_URL%/}"
           curl -fsS --max-time 120 --retry 2 --retry-delay 5 "$APP_URL/api/health" > /dev/null

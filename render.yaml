@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: buffy-school
+    name: radar
     runtime: docker
     plan: free
     branch: main
