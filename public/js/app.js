@@ -975,7 +975,7 @@ function renderDiagnostics(data) {
   );
 
   parts.push(
-    '<section class="section"><h3 class="section-title">Browser compatibility</h3><div class="checks\">' +
+    '<section class="section"><h3 class="section-title">Browser compatibility</h3><div class="checks">' +
       clientChecks()
         .map(([label, detail, ok]) => checkRow(label, detail, ok, ok ? "ok" : "missing"))
         .join("") +
