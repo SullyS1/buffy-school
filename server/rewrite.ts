@@ -60,10 +60,14 @@ export function splitProxyPath(pathname: string): { encoded: string; rest: strin
 
 function sanitizeSearch(search: string): string {
   if (!search) return "";
-  const params = new URLSearchParams(search);
-  params.delete("__hop");
-  const text = params.toString();
-  return text ? `?${text}` : "";
+  // Keep the query exactly as the site wrote it. Signed links break when the
+  // order, the escapes or a bare flag change.
+  const kept = search
+    .replace(/^\?/, "")
+    .split("&")
+    .filter((part) => part && !/^__hop=/.test(part))
+    .join("&");
+  return kept ? `?${kept}` : "";
 }
 
 /** Resolve a /p/ path (with its optional upstream path) to the upstream URL. */
