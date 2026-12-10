@@ -949,7 +949,7 @@ function renderDiagnostics(data) {
   parts.push(
     '<section class="section"><h3 class="section-title">Network checks <span>' +
       esc((data.generatedAt || "").replace("T", " ").slice(0, 19)) +
-      "</span></h3><div class=\"checks\">" +
+      "</span></h3><div class=checks>" +
       networkRows.join("") +
       "</div></section>",
   );
@@ -975,7 +975,7 @@ function renderDiagnostics(data) {
   );
 
   parts.push(
-    '<section class="section"><h3 class="section-title">Browser compatibility</h3><div class="checks">' +
+    '<section class="section"><h3 class="section-title">Browser compatibility</h3><div class=checks>' +
       clientChecks()
         .map(([label, detail, ok]) => checkRow(label, detail, ok, ok ? "ok" : "missing"))
         .join("") +
