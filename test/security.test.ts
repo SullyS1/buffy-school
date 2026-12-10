@@ -7,8 +7,11 @@ import {
   decodeTarget,
   encodeTarget,
   proxyUrlFor,
+  relativeProxyTarget,
   rewriteDocument,
   rewriteStylesheet,
+  targetFromProxyPath,
+  upstreamFromProxyUrl,
 } from "../server/rewrite";
 
 describe("private address detection", () => {
@@ -162,11 +165,48 @@ describe("target encoding", () => {
   test("builds a proxy URL on the content origin", () => {
     const url = proxyUrlFor("https://example.com/", "http://127.0.0.1:8788");
     expect(url.startsWith("http://127.0.0.1:8788/p/")).toBe(true);
-    expect(decodeTarget(url.split("/p/")[1])).toBe("https://example.com/");
+    expect(decodeTarget(url.split("/p/")[1].split("/")[0])).toBe("https://example.com/");
   });
 
   test("rejects garbage", () => {
     expect(() => decodeTarget("%%%")).toThrow(ProxyError);
+  });
+});
+
+describe("path-preserving proxy URLs", () => {
+  const page = "https://www.chess.com/play";
+
+  test("keeps the upstream path after the target", () => {
+    const url = proxyUrlFor("https://www.chess.com/dir/app.js?v=1", "");
+    expect(url).toBe(`/p/${encodeTarget("https://www.chess.com/dir/app.js?v=1")}/dir/app.js?v=1`);
+    expect(targetFromProxyPath("/p/" + encodeTarget(page))).toBe(page);
+  });
+
+  test("resolves a relative file that the browser put after the target", () => {
+    const pathname = `/p/${encodeTarget(page)}/dir/chunk.js`;
+    expect(targetFromProxyPath(pathname, "?v=1&__hop=2")).toBe(
+      "https://www.chess.com/dir/chunk.js?v=1",
+    );
+  });
+
+  test("reads the upstream page back from a referer", () => {
+    const referer = `http://127.0.0.1:3000/p/${encodeTarget(page)}`;
+    expect(upstreamFromProxyUrl(referer, "")).toBe(page);
+  });
+
+  test("sends a plain path to the page that asked for it", () => {
+    const referer = `http://127.0.0.1:3000/p/${encodeTarget(page)}`;
+    expect(relativeProxyTarget("/r2/app.js", "", referer, "")).toBe(
+      "https://www.chess.com/r2/app.js",
+    );
+  });
+
+  test("sends a broken proxy path to the page directory", () => {
+    const referer = `http://127.0.0.1:3000/p/${encodeTarget("https://www.chess.com/dir/page")}`;
+    expect(relativeProxyTarget("/p/chunk.js", "", referer, "")).toBe(
+      "https://www.chess.com/dir/chunk.js",
+    );
+    expect(relativeProxyTarget("/p/chunk.js", "", null, "")).toBeNull();
   });
 });
 
@@ -232,7 +272,7 @@ describe("rewriting", () => {
     expect(html).toContain('action="http://127.0.0.1:8788/p/');
     expect(html).toContain("__bfpx/frame.js");
     expect(html).toContain("window.__BFPX__");
-    const anchor = /<a href="http:\/\/127\.0\.0\.1:8788\/p\/([A-Za-z0-9_-]+)"/.exec(html);
+    const anchor = /<a href="http:\/\/127\.0\.0\.1:8788\/p\/([A-Za-z0-9_-]+)(?:\/[^"]*)?"/.exec(html);
     expect(anchor).not.toBeNull();
     expect(decodeTarget(anchor![1])).toBe("https://example.com/page?x=1&y=2");
   });
