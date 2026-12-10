@@ -224,6 +224,12 @@ export function createAppHandlers(
         return serveStatic(asset.file, asset.type, securityHeaders(contentOrigin));
       }
 
+      // Page scripts also ask for plain paths such as "/app.js" or
+      // "/r2/assets/x.js". The engine resolves them against the Referer page.
+      if (singleOrigin) {
+        return engine.handle(req, contentOrigin);
+      }
+
       return new Response("Not found", {
         status: 404,
         headers: { "content-type": "text/plain; charset=utf-8" },
