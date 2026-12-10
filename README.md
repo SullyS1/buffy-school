@@ -21,25 +21,30 @@ The free plan needs no card.
 
 1. Open [dashboard.render.com](https://dashboard.render.com). Click
    **Get Started** and then **GitHub**.
-2. GitHub asks for access. Click **Install & Authorize**. Pick
-   **Only select repositories**, choose `buffy-school`, then click **Install**.
-3. In the Render Dashboard, click **New +** at the top right, then
-   **Blueprint**.
-4. Find `buffy-school` in the list and click **Connect**.
+2. GitHub asks for access. Click **Install & Authorize** (the label can say
+   **Authorize Render**). Pick **Only select repositories**, choose
+   `buffy-school`, then click **Install**.
+3. In the Render Dashboard, click **New +** at the top right (some accounts
+   show **+ New**), then **Blueprint**.
+4. Find `buffy-school` in the list and click **Connect**. If the repo is not
+   there, Render has no access to it. Click **Configure account**, give access
+   to `buffy-school`, then reload the page.
 5. Keep the Blueprint name that Render shows. Keep the branch **main**. Keep
    the Blueprint Path **render.yaml**.
 6. Render lists one web service named `radar`, runtime Docker, plan Free.
    Click **Deploy Blueprint**.
-7. Watch the top of the page. The state goes **Build in progress** →
-   **Deploying** → **Live**. This takes about 3 to 5 minutes.
+7. Wait until the state at the top of the page shows **Live**. This takes about
+   3 to 5 minutes.
 8. Click the service name. Copy the URL at the top of the page. It looks like
    `https://radar-abcd.onrender.com`. Open it.
 
-That URL is your permanent Radar link. It does not change when you push code
-or when Render restarts the app. A push to `main` starts a new deploy.
+Your Radar link is ready. It stays the same when you push code or when Render
+restarts the app. A push to `main` starts a new deploy. If you delete the
+service, a new service gets a new URL.
 
-If the deploy fails, open the service and click **Logs**. The app must listen
-on the `PORT` variable that Render sets. The Dockerfile already does this.
+Check the app: open `https://your-url/api/health`. You should see
+`{"ok":true,...}`. If the page does not load, open the service and click
+**Logs**.
 
 #### Keep the free service awake
 
@@ -61,8 +66,10 @@ A green tick means the ping worked.
 The free plan gives 750 hours each month. One service that runs all month uses
 about 740. That is close to the limit. If the hours run out, Render stops all
 free services until the next month. Render can also restart a free service at
-any time. A paid plan ($7/month, **Starter**) never stops. Use **Change plan**
-on the service page if you need that.
+any time. GitHub also turns the schedule off after 60 days with no commit to
+the repo, so make a commit before then, or use a paid plan. A paid plan
+($7/month, **Starter**) never stops. Use **Change plan** on the service page
+if you need that.
 
 The app has no password. Anyone with the link can use it. An open proxy can be
 abused, and that can get the host rate-limited or suspended. The free plan has
