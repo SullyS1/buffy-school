@@ -1,0 +1,45 @@
+name: Repair Radar home page
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/repair-index.yml
+permissions:
+  contents: write
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restore and patch
+        run: |
+          git checkout ee80791224bf430c05a25716f820724bff7bd2b2 -- public/index.html
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('public/index.html')
+          html = p.read_text(encoding='utf-8')
+          css = '  <link rel="stylesheet" href="/css/library.css">\n'
+          assert css in html, 'library.css anchor missing'
+          html = html.replace(css, css + '  <link rel="stylesheet" href="/css/legal.css">\n', 1)
+          status = '        <span class="status-note" id="status-note">HTTP + HTTPS</span>'
+          assert status in html, 'status anchor missing'
+          legal_link = '        <a class="status-legal" href="/terms">Terms</a>\n        <span class="divider"></span>\n'
+          html = html.replace(status, legal_link + status, 1)
+          foot = '<p class="newtab-foot">HTTP + HTTPS · Private networks blocked · Cookies kept server-side</p>'
+          assert foot in html, 'foot anchor missing'
+          disclaimer = '''        <p class="newtab-legal">
+                    <strong>Use at your own risk. Radar is provided “as is,” with no warranty.</strong>
+                    You are responsible for the sites you open and for following their rules and the law.
+                    By using Radar, you accept the <a href="/terms">Terms of Service</a>.
+                    To the maximum extent permitted by law, the owner is not liable for your use of Radar or for content on other sites.
+                  </p>'''
+          html = html.replace(foot, foot + '\n' + disclaimer, 1)
+          p.write_text(html, encoding='utf-8')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/index.html
+          git diff --cached --quiet || git commit -m "Restore the legal notice on the home page"
+          git push
