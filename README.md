@@ -14,6 +14,15 @@ The code is on GitHub at
 GitHub stores the code. It does not run the app: GitHub Pages serves static
 files only. Render runs it.
 
+### Live link
+
+Open **[radar-7es8.onrender.com](https://radar-7es8.onrender.com)**.
+
+This is the permanent link for the Render service in this repo. It stays the
+same when Render restarts or redeploys the app. It changes only if the service
+is deleted. The free service stops after 15 minutes with no visitors. The
+keep-alive workflow below keeps it on.
+
 ### Deploy on Render
 
 You need a GitHub account and a Render account. Use the same account for both.
@@ -120,8 +129,10 @@ bun test
 - Pages that need WebSockets, service workers or WebRTC do not work.
 - Some sites with bot checks still block the proxy. The app names the check
   and offers a direct link. A proxy cannot pass a human check for you.
-- The app follows the network policy of its host. It does not bypass a firewall
-  or a managed browser extension.
+- The app follows the network policy of its host. It does not bypass a
+  firewall, a DNS filter or a managed browser extension. If a firewall on your
+  own PC blocks this link or a site, change the firewall rule or ask the person
+  who manages it.
 
 Only host this app where you have permission. Some providers, including
 Cloudflare's free plan, forbid proxy services in their terms.
